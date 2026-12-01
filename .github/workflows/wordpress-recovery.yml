@@ -25,5 +25,7 @@ jobs:
           php tests/wordpress/plugin.php
           php tests/wordpress/route.php
           php tests/wordpress/persistence.php
+          php tests/wordpress/notifications.php
+          php tests/wordpress/recovery-regressions.php
           node --check wordpress/bbl-answer-engine-mvp/sammy.js
           node --test tests/wordpress/interface.checks.cjs

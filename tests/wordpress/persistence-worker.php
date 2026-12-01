@@ -2,6 +2,10 @@
 // Separate PHP requests share only a synthetic file-backed WordPress boundary.
 // This tests plugin persistence/admin contracts, not a real WordPress database.
 $dir=$argv[1]??'';$mode=$argv[2]??'';
+$mailMode=$argv[3]??'disabled';
+if ($mailMode==='string_true') define('BBL_STAGING_ENABLE_EMAIL','true');
+elseif ($mailMode==='false') define('BBL_STAGING_ENABLE_EMAIL',false);
+elseif (in_array($mailMode,['accepted','rejected','exception'],true)) define('BBL_STAGING_ENABLE_EMAIL',true);
 if (!$dir || !is_dir($dir)) throw new RuntimeException('Test directory required');
 define('ABSPATH','/synthetic/backed-by-local/');define('DAY_IN_SECONDS',86400);
 function dbread(){global $dir;return json_decode(file_get_contents($dir.'/store.json'),true);}
@@ -20,7 +24,14 @@ function add_option($k,$v,$unused='',$autoload=false){
     if($autoload!==false)throw new RuntimeException('Lead must not autoload');
     $s=dbread();if(isset($s['options'][$k]))return false;$s['options'][$k]=$v;dbwrite($s);return true;
 }
-function wp_mail(...$args){$s=dbread();$s['mail_calls']++;dbwrite($s);throw new RuntimeException('Forbidden mail');}
+function update_option($k,$v,$autoload=false){$s=dbread();$s['options'][$k]=$v;dbwrite($s);return true;}
+function wp_mail(...$args){
+    global $mailMode;
+    $s=dbread();$s['mail_calls']++;$s['stored_before_mail']=count($s['options'])===1;dbwrite($s);
+    if($mailMode==='accepted')return true;
+    if($mailMode==='rejected')return false;
+    throw new RuntimeException('Synthetic transport exception; no network');
+}
 class WP_Query {public $posts=[];function __construct($args){}}
 class WP_Error {public $code;function __construct($c,$m,$d=[]){$this->code=$c;}}
 class WP_REST_Response {public $data;public $status;function __construct($d,$s){$this->data=$d;$this->status=$s;}}

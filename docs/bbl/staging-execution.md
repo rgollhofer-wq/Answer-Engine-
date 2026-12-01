@@ -1,3 +1,7 @@
+# Current release approval package
+
+See [release-approval.md](release-approval.md) for the November 30 reconciliation, current evidence and consolidated approval request. The execution details below describe the original patch preparation; its screenshot and live-readback limitations are superseded.
+
 # PR 5 staging execution and approval package
 
 ## Implemented, not deployed
@@ -34,7 +38,7 @@ The persistence test invokes the real plugin in separate PHP processes, using a 
 
 Existing Fastify backend limitations remain unchanged: five tests passed in the recovery baseline; the answer suite is blocked by an ungenerated Prisma client, generation fails P1012 for SQLite Json fields, and TypeScript build has existing Redis/logger/confidence errors. The WordPress plugin has no dependency on this backend.
 
-## Screenshots and outstanding blockers
+## Historical capture limitations (superseded)
 
 The live conversation and six sponsorship placements were observed through browser accessibility/DOM and recorded locally. Actual screenshot attempts timed out. Native capture identified a locked Windows session; it showed the lock screen, not the website. No fabricated or substitute page screenshots are supplied. Unlocking Windows is required to capture the real pages.
 
@@ -56,3 +60,4 @@ Target only `https://backedbylocal.com/backed-by-local`, existing plugin directo
 If the patch fails before lead testing, restore only the two corresponding original files from `rollback/bbl-answer-engine-mvp/` and verify their before hashes. Do not restore a database or delete existing leads/sessions. The route loader is unchanged; do not remove the existing route. If any unexpected route file appears, preserve it for inspection.
 
 Restoring the original main plugin also restores its email-sending behavior. Therefore stop all lead tests before rollback and keep the demo unused for submissions afterward. Never interpret rollback as authorization to send mail. A route-only problem can be rolled back by restoring only `route.php`, retaining the mail-disabled main plugin. Production and sponsorship assets must remain untouched.
+
